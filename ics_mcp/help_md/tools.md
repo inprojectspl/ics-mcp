@@ -322,6 +322,7 @@ cache them.
 
 - `ics_microapp_contract(section?, part?)`: the build standard, in sections.
 - `ics_microapp_plan(files | package_dir, asset_id?, project_id?)`: check and bind a package.
+- `ics_microapp_from_page(page_path, title, document_markdown?, connect?, asset_id?)`: plan a finished page (an `.html` file or a folder) as an app without data that everyone who opens it reads (stdio).
 - `ics_microapp_apply(plan_id, digest, expected_generation, idempotency_key?)`: publish; durable `operation_id`.
 - `ics_microapp_status(asset_id | operation_id | list filters)`: read-only state.
 - `ics_microapp_control(asset_id, action, expected_generation)`: enable, suspend, sleep, restart.

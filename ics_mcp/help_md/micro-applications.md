@@ -14,7 +14,9 @@ address; it opens the same app, but the browser treats it as another site
 **When to build one**: the user wants something people *use* and that
 *keeps data* (a request register, a booking sheet, a poll, a game with a
 leaderboard). A page that only shows content is an HTML bundle
-(`ics_asset_create_html`), not a micro-application.
+(`ics_asset_create_html`), unless the user asks for an app or the page is
+large (map tiles, many images): then `ics_microapp_from_page` publishes the
+finished page as it is (below, "A finished page").
 
 **Not every ICS has them.** Micro-applications are an optional feature of
 the ICS server; an instance without them answers `microapps_disabled`. Then
@@ -37,14 +39,19 @@ Tens of users, thousands to tens of thousands of records.
 | CRUD without code | per operation: permission, `rowScope` (`own`, `not_own`, `all`), `writeFields`, `conditions` (e.g. editable only while `status=submitted`), `allowedValues` |
 | Queries | filters `eq`, `in`, `lt`, `lte`, `gt`, `gte`; sort by one field; keyset pages of up to 200; `count`, `groupCount` |
 | Own logic | JavaScript handlers on your own endpoints: any validation, calculation or state machine, writes to several collections in one transaction, idempotent and with `If-Match`; data only through the capabilities declared in the manifest |
-| Page | any static HTML, CSS and JS, libraries bundled into `public/`, works on phones; a single-page app routes with `#` (other paths are files or 404); the SDK gives the user, their roles and permissions |
+| Page | any static HTML, CSS and JS: inline `<script>`, libraries from trusted CDNs (cdnjs, jsDelivr, unpkg, ...) by exact URL or bundled into `public/`; up to 500 files and 64 MiB of page files; works on phones; a single-page app routes with `#` (other paths are files or 404); the SDK gives the user, their roles and permissions |
 | People | ICS accounts by role, project members, link visitors without an account (anonymous, kept 30 days per browser) |
 
 **Does not exist** (and the usual way around it):
 
-- No scripts from outside: no CDN scripts or inline `<script>`; bundle
-  libraries (Leaflet, MapLibre, Three.js) into `public/`. Inline styles and
-  images or media from any `https:` host (map tiles) work. `fetch` and
+- No scripts from other hosts than the trusted CDNs (cdnjs.cloudflare.com,
+  cdn.jsdelivr.net, unpkg.com, esm.sh, ...): copy such a library into
+  `public/`. Inline `<script>` and `on*` attributes written in the page work
+  (ICS allows them by hash, code added at run time does not run); a module
+  from esm.sh that imports further files needs each of them by exact URL, so
+  bundle it. Styles and fonts from the trusted CDNs (Google Fonts too),
+  inline styles and images or media from any `https:` host (map tiles) work;
+  pages send their origin as `Referer`, which OpenStreetMap tiles require. `fetch` and
   WebSocket reach only the app's origin and the hosts listed in
   `"frontend": {"connect": ["tiles.openfreemap.org", "*.maptiler.com"]}`
   (up to 20, no IPs, ports or paths); `app_changes` lists them as
@@ -67,7 +74,8 @@ Tens of users, thousands to tens of thousands of records.
 - Model changes are additive only: no rename, drop or type change of a field
   (add a new field instead).
 - Size: the owner's data limit (100 MiB by default) for all their apps; a
-  package of up to 50 files and 5 MiB.
+  package of up to 500 files, 64 MiB of page files (`public/`) and 5 MiB for
+  the rest (manifest, handlers, seeds).
 
 **Does not fit**: integrations with other systems, anything that must act
 on its own at a set time, file storage, heavy computing or reports over
@@ -264,9 +272,31 @@ ics_asset_read(app, path="handlers/document.mjs")          # a package file (pub
 A collection you cannot list says which permission it needs. A suspended
 app shows its description and model, without data.
 
+## A finished page
+
+A page that only shows given content (a report, a map, a dashboard of
+fixed figures, a Claude artifact) needs no data model:
+
+```
+ics_microapp_from_page(page_path="~/report", title="NWM connection problems",
+                       document_markdown="# NWM connection problems\n\n| Amt | ... |")
+ics_microapp_apply(plan_id, digest=release_digest, expected_generation)
+```
+
+`page_path` is one `.html` file or a folder with `index.html` and its
+images, fonts and scripts. The page is published unchanged: no splitting of
+inline scripts, no copying of CDN libraries. The app gets no collections, a
+document view from `document_markdown` (write the page's content there, it
+is what agents read) and one role, `reader`, that everyone who can open the
+app holds (`defaultRoles`), so sharing the asset is all the access it
+needs. `warnings` lists scripts and requests the page policy will block.
+Built by hand, the same is `"database": {"collections": {}}`,
+`"document": {"file": "public/<name>.md"}` and `"defaultRoles": [...]`.
+
 ## Building an app that reads well
 
-People and agents read an app through its document view, so give every
+People and agents read an app through its document view (an endpoint, or
+for fixed content a Markdown file of `public/`), so give every
 app one, and keep its content in the database:
 
 - **Document view**: `"document": {"endpoint": "document"}` names a `GET`,

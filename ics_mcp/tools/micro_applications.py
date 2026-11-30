@@ -32,8 +32,10 @@ from ics_mcp.models.micro_applications import (
 from ics_mcp.tools._annotations import MUTATING, MUTATING_IDEMP, RO_IDEMP
 
 _BASE = "/api/micro-applications"
-_MAX_PACKAGE_FILES = 50
-_MAX_PACKAGE_BYTES = 5 * 1024 * 1024
+# ICS contract limits (ADR-0035): page files apart from the rest of the package.
+MAX_PACKAGE_FILES = 500
+MAX_PUBLIC_BYTES = 64 * 1024 * 1024
+_MAX_PACKAGE_BYTES = MAX_PUBLIC_BYTES + 5 * 1024 * 1024
 # Room for the envelope around a contract chunk under the response cap.
 _ENVELOPE_CHARS = 1200
 
@@ -81,11 +83,11 @@ def _package_from_dir(directory: str) -> list[dict[str, Any]]:
         rel = p.relative_to(root)
         if any(part.startswith(".") for part in rel.parts) or p.is_symlink() or not p.is_file():
             continue
-        if len(out) >= _MAX_PACKAGE_FILES:
+        if len(out) >= MAX_PACKAGE_FILES:
             raise_tool_error(
                 ICSError(
                     "package_too_many_files",
-                    f"at most {_MAX_PACKAGE_FILES} files",
+                    f"at most {MAX_PACKAGE_FILES} files",
                     field="package_dir",
                 )
             )
