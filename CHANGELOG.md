@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ics_microapp_from_page` (`page_path`, `title`, `document_markdown`, `connect`, `asset_id`): plans a finished page (one `.html` file or a folder with `index.html` and
   its files) as a micro-application without data: the page unchanged under `public/`, no collections, a
   document view from `document_markdown` and one `reader` role everyone who can open the app holds;
-  `warnings` names scripts and requests the page CSP will block. Needs ICS with ADR-0035.
+  `warnings` names requests to hosts missing from `connect` (ICS reports blocked scripts in
+  `validation.warnings`). Needs ICS with ADR-0035.
 - `ics_project_members` (`project`: slug): the people of a project with their email, name, role and whether
   they accepted the invitation, so an agent can answer who has access through a project. Needs ICS
   with `GET /api/projects/{slug}/members`.

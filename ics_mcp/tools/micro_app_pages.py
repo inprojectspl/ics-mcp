@@ -32,43 +32,17 @@ from ics_mcp.tools.micro_applications import (
     _uuid_or_error,
 )
 
-# Mirrors the broker's default trusted CDN hosts: scripts elsewhere are blocked.
-TRUSTED_CDN_HOSTS = frozenset(
-    {
-        "cdn.jsdelivr.net",
-        "cdnjs.cloudflare.com",
-        "unpkg.com",
-        "esm.sh",
-        "cdn.skypack.dev",
-        "fonts.googleapis.com",
-        "fonts.gstatic.com",
-        "ajax.googleapis.com",
-        "cdn.tailwindcss.com",
-        "d3js.org",
-        "cdn.plot.ly",
-    }
-)
-_SCRIPT_SRC = re.compile(r"<script\b[^>]*?\ssrc\s*=\s*[\"']?([^\"'\s>]+)", re.I)
 _FETCH = re.compile(r"\bfetch\s*\(\s*[\"'`](https?://[^\"'`]+)", re.I)
 _ROLE = "reader"
 _PERMISSION = "page.view"
 
 
 def page_warnings(html: str) -> list[str]:
-    """What the page CSP will block: scripts off the trusted CDNs and
-    requests to hosts the manifest does not declare."""
-    out: list[str] = []
-    for src in _SCRIPT_SRC.findall(html):
-        host = urlparse(src).hostname
-        if host and host.lower() not in TRUSTED_CDN_HOSTS:
-            out.append(
-                f"script {src} is not on a trusted CDN and will not load; copy it into the page folder"
-            )
-    for url in _FETCH.findall(html):
-        host = urlparse(url).hostname
-        if host:
-            out.append(f"fetch to {host} needs the host in `connect`")
-    return out
+    """Requests the page makes to hosts the manifest must declare in
+    `connect`. Blocked scripts are ICS's to report: the plan's
+    `validation.warnings` names them (`page_script_blocked`)."""
+    hosts = {urlparse(url).hostname for url in _FETCH.findall(html)}
+    return [f"fetch to {h} needs the host in `connect`" for h in sorted(h for h in hosts if h)]
 
 
 def _page_files(page: Path) -> tuple[list[tuple[str, bytes]], str]:
@@ -165,7 +139,8 @@ def register(mcp: FastMCP) -> None:
             "no collections, a document view from `document_markdown` (the page's content "
             "as Markdown, so agents can read it; give it) and one role, `reader`, that "
             "everyone who can open the app holds. `connect` lists hosts the page fetches "
-            "from. `warnings` names scripts and requests the page CSP will block. Then "
+            "from. `warnings` names requests to undeclared hosts; `validation.warnings` scripts "
+            "the page CSP will block. Then "
             "ics_microapp_apply with the returned plan; `asset_id` plans the next release of "
             "an app made this way. For an app that keeps data use ics_microapp_plan."
         ),

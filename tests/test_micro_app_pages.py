@@ -58,9 +58,7 @@ async def test_a_folder_is_planned_as_it_is_with_a_default_role(
     assert m["defaultRoles"] == ["reader"] and m["roles"]["reader"]["permissions"] == ["page.view"]
     assert m["document"] == {"file": "public/ics-document.md"}
     assert sent["public/ics-document.md"]["content_text"] == "# Report\n"
-    assert any("evil.example" in w for w in out["warnings"])
-    assert any("api.example.org" in w for w in out["warnings"])
-    assert not any("cdnjs" in w for w in out["warnings"])
+    assert out["warnings"] == ["fetch to api.example.org needs the host in `connect`"]
 
 
 @pytest.mark.asyncio
