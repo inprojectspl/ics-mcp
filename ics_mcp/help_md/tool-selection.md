@@ -27,6 +27,7 @@ for relevance order and snippets. All query words are required by default;
 | An HTML bundle (page with CSS/JS) | `ics_asset_create_html` |
 | A PDF or Word/ODF document (.pdf, .docx, .odt, .doc) from the user's disk | `ics_asset_create_document(file_path=...)` |
 | An app people use that keeps its own data (register, bookings, poll, game) | `ics_microapp_contract` → `ics_microapp_plan` → `ics_microapp_apply` (`ics_help('micro-applications')`) |
+| A finished page (Claude artifact, report with a map, many images) as an app everyone who opens it can read | `ics_microapp_from_page` → `ics_microapp_apply` |
 
 **Rule**: HTML bundle = a page to look at; micro-application = a tool to
 work in, with records, permissions and many users.

@@ -227,7 +227,7 @@ uv run python scripts/check_remote.py \
 
 ## Tools
 
-73 tools. Every one declares all four MCP annotations (`readOnlyHint`, `destructiveHint`,
+74 tools. Every one declares all four MCP annotations (`readOnlyHint`, `destructiveHint`,
 `idempotentHint`, `openWorldHint`) and returns structured content. Documents are addressed by
 `slug_or_id` (a slug or a UUID), except `ics_asset_undelete` and `ics_asset_purge`, which work on
 the trash and need the UUID from `ics_trash_list`.
@@ -248,7 +248,7 @@ the trash and need the UUID from `ics_trash_list`.
 | Tasks | `ics_task_context`, `ics_task_link`, `ics_task_unlink`, `ics_asset_external_refs`, `ics_project_links`, `ics_project_links_set` |
 | Versions | `ics_asset_new_version`, `ics_asset_restore_version` |
 | Sharing | `ics_share_create_link`, `ics_share_grant_user`, `ics_share_revoke` |
-| Micro-applications | `ics_microapp_contract`, `ics_microapp_plan`, `ics_microapp_apply`, `ics_microapp_status`, `ics_microapp_control`, `ics_microapp_logs`, `ics_microapp_access`, `ics_microapp_access_set`, `ics_sheets_inspect`, `ics_sheets_link`, `ics_sheets_unlink`, `ics_sheets_status`, `ics_sheets_preview`, `ics_sheets_apply` |
+| Micro-applications | `ics_microapp_contract`, `ics_microapp_plan`, `ics_microapp_from_page`, `ics_microapp_apply`, `ics_microapp_status`, `ics_microapp_control`, `ics_microapp_logs`, `ics_microapp_access`, `ics_microapp_access_set`, `ics_sheets_inspect`, `ics_sheets_link`, `ics_sheets_unlink`, `ics_sheets_status`, `ics_sheets_preview`, `ics_sheets_apply` |
 
 Tools that take file content accept inline content or `content_path`, a local path the server
 reads from disk (stdio only), which keeps large files out of the model's context.
@@ -287,6 +287,7 @@ reads from disk (stdio only), which keeps large files out of the model's context
 |---|---|
 | `ics_microapp_contract(section?, part?)` | The build standard: manifest JSON Schema, handler SDK types, browser SDK, a working template, limits, errors, management API; large sections come in parts under one `contract_hash`. |
 | `ics_microapp_plan(files? \| package_dir?, asset_id?, project_id?)` | Checks a complete package and binds it to a digest without changing the running app; diagnostics name file, pointer and code. |
+| `ics_microapp_from_page(page_path, title, document_markdown?, connect?, asset_id?)` | Plans a finished page (an `.html` file or a folder) as an app without data that everyone who opens it reads; `warnings` names what the page CSP blocks (stdio). |
 | `ics_microapp_apply(plan_id, digest, expected_generation, idempotency_key?, confirm?)` | Publishes exactly the planned package and returns a durable `operation_id`; the same key returns the same operation. Needs `app.publish`. |
 | `ics_microapp_status(asset_id? \| operation_id?, q?, state?, offset?, limit?)` | Operation progress, app state (desired state, runtime, release, data) or the list; never wakes an app. |
 | `ics_microapp_control(asset_id, action, expected_generation, idempotency_key?, confirm?)` | `enable`, `suspend`, `sleep`, `restart`; no data is deleted. Needs `app.control`. |
