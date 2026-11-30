@@ -239,8 +239,10 @@ class ResolvedAsset(BaseModel):
 
 
 class ShareResolveOut(BaseModel):
-    """Response of `POST /api/share/{token}/resolve`: `content` is raw
-    markdown (without HTML comments for `format=markdown`); `tree` only for md_collection, `files` only for html_bundle."""
+    """Response of `POST /api/share/{token}/resolve`: `content` is the raw
+    file (Markdown without HTML comments, or bundle HTML as Markdown, for
+    `format=markdown`); `tree` only for md_collection, `files` only for
+    html_bundle."""
 
     share: ResolvedShare
     asset: ResolvedAsset

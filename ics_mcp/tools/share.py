@@ -38,23 +38,25 @@ def register(mcp: FastMCP) -> None:
             "(`https://.../s/<token>`, optionally with `?m=`) or a bare token.\n\n"
             '- Password-protected share: pass `password="..."`; without it '
             "you get a 401 error asking for the password.\n"
-            "- `path` (md_collection only): read a specific file of the "
-            "collection; without `path` you get the entry file plus `tree` (list "
-            "of `.md` files for further reads).\n"
+            "- `path` (md_collection, html_bundle): read a specific file; "
+            "without `path` you get the entry file plus `tree` (collection: "
+            "`.md` files) or `files` (bundle: every file) for further reads.\n"
             "- `lines` (`N-M`, e.g. `1-200`): partial read, max 2000 "
             "lines per request; the response carries `total_lines` and "
             "`returned_range`. A file over 2000 lines without `lines` -> error 400 "
             "with pagination instructions.\n"
             "- `format='markdown'`: the Markdown without HTML comments (e.g. "
-            "the timestamps of a transcript), same line numbers; edit from the "
-            "raw read, not from this one.\n"
-            "- html_bundle: metadata plus file list, no content. To "
-            "read bundle content use `ics_asset_list_files` + "
-            "`ics_asset_read` (do not create a share link just to "
-            "read your own asset).\n\n"
+            "the timestamps of a transcript), same line numbers; for an "
+            "`.html` file of a bundle, its text as Markdown. Edit from the raw "
+            "read, not from this one.\n"
+            "- html_bundle: the text of one file (`index.html` or another entry "
+            "by default), plus `files`. A binary file (image, font) -> error "
+            "`binary_file`. Works with the link alone, without a role on the "
+            "asset; do not create a share link just to read your own asset, "
+            "use `ics_asset_read`.\n\n"
             "Do you have a role on the asset (owner/editor/viewer)? The mode gate "
             "is skipped: no password needed, the read does not use up `max_views`. "
-            "Without a role: a successful md read counts as a view, like "
+            "Without a role: a successful read counts as a view, like "
             "opening it in a browser."
         ),
         annotations=RO_IDEMP,
@@ -86,7 +88,7 @@ def register(mcp: FastMCP) -> None:
             hint=(
                 "Response over budget: read the rest via "
                 "`ics_share_resolve(share_link, lines='N-M')` (a slice of the file) "
-                "or `path='...'` (a specific collection file from `tree`)."
+                "or `path='...'` (a specific file from `tree` or `files`)."
             ),
         )
 

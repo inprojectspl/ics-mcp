@@ -274,7 +274,8 @@ retry without the precondition.
   `slug_or_id` + `user_id` withdraws a user's access.
 - `ics_share_resolve`: a pasted `https://.../s/<token>` link (or a bare
   token) → metadata + raw content in one call; a password share
-  needs `password`, `path` reads a specific collection file, `lines="N-M"`
+  needs `password`, `path` reads a specific collection or bundle file
+  (an `html_bundle` returns its entry file plus `files`), `lines="N-M"`
   does a partial read (max 2000 lines), `format="markdown"` drops HTML
   comments. A role on the asset skips the
   mode gate and does not consume `max_views`.

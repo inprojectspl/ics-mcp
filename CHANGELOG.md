@@ -149,6 +149,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (outline cache, confirm mode) is keyed by the caller too: another user of the same OAuth
   client can no longer use a known session id.
 
+### Fixed
+
+- `ics_share_resolve` reads an `html_bundle` behind a link: the entry file (or `path`) with `lines` and
+  `format="markdown"`, plus `files`. A reader with the link alone no longer gets only metadata and a pointer
+  to `ics_asset_read`, which answers `asset_not_found` without a role on the asset. Needs ICS that returns
+  bundle content from `POST /api/share/{token}/resolve`.
+
 ## [0.1.0] - 2026-10-17
 
 First public release of the ICS MCP server.
