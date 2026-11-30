@@ -287,7 +287,7 @@ reads from disk (stdio only), which keeps large files out of the model's context
 |---|---|
 | `ics_microapp_contract(section?, part?)` | The build standard: manifest JSON Schema, handler SDK types, browser SDK, a working template, limits, errors, management API; large sections come in parts under one `contract_hash`. |
 | `ics_microapp_plan(files? \| package_dir?, asset_id?, project_id?)` | Checks a complete package and binds it to a digest without changing the running app; diagnostics name file, pointer and code. |
-| `ics_microapp_from_page(page_path, title, document_markdown?, connect?, asset_id?)` | Plans a finished page (an `.html` file or a folder) as an app without data that everyone who opens it reads; `warnings` names what the page CSP blocks (stdio). |
+| `ics_microapp_from_page(page_path, title, document_markdown?, connect?, asset_id?)` | Plans a finished page (an `.html` file or a folder) as an app without data that everyone who opens it reads; `warnings` names requests to undeclared hosts (stdio). |
 | `ics_microapp_apply(plan_id, digest, expected_generation, idempotency_key?, confirm?)` | Publishes exactly the planned package and returns a durable `operation_id`; the same key returns the same operation. Needs `app.publish`. |
 | `ics_microapp_status(asset_id? \| operation_id?, q?, state?, offset?, limit?)` | Operation progress, app state (desired state, runtime, release, data) or the list; never wakes an app. |
 | `ics_microapp_control(asset_id, action, expected_generation, idempotency_key?, confirm?)` | `enable`, `suspend`, `sleep`, `restart`; no data is deleted. Needs `app.control`. |

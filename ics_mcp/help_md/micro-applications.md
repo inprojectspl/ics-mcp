@@ -289,7 +289,9 @@ inline scripts, no copying of CDN libraries. The app gets no collections, a
 document view from `document_markdown` (write the page's content there, it
 is what agents read) and one role, `reader`, that everyone who can open the
 app holds (`defaultRoles`), so sharing the asset is all the access it
-needs. `warnings` lists scripts and requests the page policy will block.
+needs. `warnings` lists requests to hosts missing from `connect`; the plan's
+`validation.warnings` lists scripts the page policy will block
+(`page_script_blocked`, `page_inline_code_large`).
 Built by hand, the same is `"database": {"collections": {}}`,
 `"document": {"file": "public/<name>.md"}` and `"defaultRoles": [...]`.
 
