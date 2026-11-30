@@ -129,6 +129,30 @@ async def test_resolve_forwards_password_path_and_format(real_client, respx_mock
 
 @pytest.mark.asyncio
 @respx.mock(assert_all_called=False)
+async def test_resolve_html_bundle_returns_file_content(real_client, respx_mock, make_mcp):
+    """A bundle read through a link carries the file text, not just `files`:
+    a link-only reader has no role for the asset tools."""
+    mcp = make_mcp(share)
+    asset = _resolve_response()["asset"] | {"kind": "html_bundle", "entry_path": "index.html"}
+    route = respx_mock.post(f"{ICS}/api/share/{TOKEN}/resolve").mock(
+        return_value=httpx.Response(
+            200,
+            json=_resolve_response(
+                asset=asset,
+                path="app.js",
+                content="console.log(1);",
+                files=["app.js", "index.html"],
+            ),
+        )
+    )
+    payload = await call_tool(mcp, "ics_share_resolve", {"share_link": TOKEN, "path": "app.js"})
+    assert payload["content"] == "console.log(1);"
+    assert payload["files"] == ["app.js", "index.html"]
+    assert json.loads(route.calls.last.request.content) == {"path": "app.js"}
+
+
+@pytest.mark.asyncio
+@respx.mock(assert_all_called=False)
 async def test_resolve_password_required_maps_401(real_client, respx_mock, make_mcp):
     mcp = make_mcp(share)
     respx_mock.post(f"{ICS}/api/share/{TOKEN}/resolve").mock(
