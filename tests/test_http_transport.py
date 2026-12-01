@@ -80,6 +80,7 @@ async def test_protected_resource_metadata_names_ics(app):
     body = r.json()
     assert body["resource"] == RESOURCE
     assert [s.rstrip("/") for s in body["authorization_servers"]] == [ICS]
+    assert body["scopes_supported"] == ["ics"]
 
 
 @pytest.mark.asyncio

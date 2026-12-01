@@ -57,6 +57,9 @@ def http_auth(settings: Settings, verifier: TokenVerifier | None = None) -> Remo
         token_verifier=verifier,
         authorization_servers=[AnyHttpUrl(settings.issuer)],
         base_url=f"{parts.scheme}://{parts.netloc}",
+        # Clients such as Claude Code take the scope to request from here;
+        # an empty list makes them send /authorize without one.
+        scopes_supported=["ics"],
         resource_name="ICS",
     )
 
