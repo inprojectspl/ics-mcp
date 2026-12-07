@@ -146,7 +146,7 @@ def register(mcp: FastMCP) -> None:
             "`kind`, `freshness`, `superseded_by`, `latest` (skip superseded hits), `archived`, "
             "and plain-text `snippets` with `line` or `page` (PDF). `detail='full'`: "
             "the ICS hit (id, score, `<em>` highlights). Pages: `offset`/`limit` "
-            "(default 20, maximum 50), `next_offset` when more follow, also when "
+            "(default 10, maximum 50), `next_offset` when more follow, also when "
             "a page is shortened to the response limit. Narrow with `kind`, "
             "`project_id`, `doc_type`, `tag`, `freshness`; the archive is searched "
             "only with `archive='archived'` or `'all'`.\n\n"
@@ -162,7 +162,7 @@ def register(mcp: FastMCP) -> None:
         doc_type: list[str] | None = None,
         tag: list[str] | None = None,
         freshness: list[M.Freshness] | None = None,
-        limit: Annotated[int, Field(ge=1, le=50)] = 20,
+        limit: Annotated[int, Field(ge=1, le=50)] = 10,
         offset: Annotated[int, Field(ge=0)] = 0,
         detail: M.ListDetail = "compact",
         match: M.SearchMatch = "all",

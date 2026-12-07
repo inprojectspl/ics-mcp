@@ -14,8 +14,9 @@
   Hits are compact like list items, with plain-text snippets and
   `latest` for a superseded hit; `detail="full"` gives the ICS hit (id,
   score, `<em>` highlights). Follow `next_offset` to continue, including when
-  the response size limit shortens a page. `limit` is 1-50; offsets have no
-  artificial last page. The same query matching applies to `ics_assets_list(q=...)`.
+  the response size limit shortens a page. `limit` is 1-50 (default 10);
+  offsets have no artificial last page. The same query matching applies to
+  `ics_assets_list(q=...)`.
 - `ics_asset_meta`: metadata of a single asset.
 - `ics_asset_meta` carries the document metadata: `summary` (full text),
   `summary_source` (`human` or `agent`), `doc_type`, `freshness`, `flags`
