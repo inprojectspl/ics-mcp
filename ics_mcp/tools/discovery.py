@@ -150,6 +150,17 @@ def register(mcp: FastMCP) -> None:
             "a page is shortened to the response limit. Narrow with `kind`, "
             "`project_id`, `doc_type`, `tag`, `freshness`; the archive is searched "
             "only with `archive='archived'` or `'all'`.\n\n"
+            "`mode='hybrid'` fuses this word search with a search by meaning: use it "
+            "when you describe what you need in your own words and do not know the "
+            "words the document uses; keep the default `keyword` for an exact title, "
+            "identifier or phrase and when you need every match. A hybrid page is "
+            "the best documents of both searches, not every match, and a hit found "
+            "by meaning has `passages`: the best excerpt and where to read it "
+            "(`path`, `lines`, `anchor`, `page`, `format`, `version`, as "
+            "`ics_asset_read` takes them). `semantic` says whether the search by "
+            "meaning ran: `ready` (it covered every document in scope), `partial` "
+            "(some are not indexed yet and are found by words only), `off` or "
+            "`error` (it did not run: the result is the word search).\n\n"
             "For browsing by metadata without snippets use `ics_assets_list`."
         ),
         annotations=RO_IDEMP,
@@ -167,10 +178,14 @@ def register(mcp: FastMCP) -> None:
         detail: M.ListDetail = "compact",
         match: M.SearchMatch = "all",
         archive: M.ArchiveView = "active",
+        mode: M.SearchMode = "keyword",
     ) -> dict[str, Any]:
         params: dict[str, Any] = {"q": q, "limit": limit, "offset": offset, "match": match}
         if archive != "active":
             params["archive"] = archive
+        if mode != "keyword":
+            # The default is not sent, so an ICS that predates the mode sees the request it knows.
+            params["mode"] = mode
         if kind:
             params["kind"] = kind
         if project_id:
@@ -182,6 +197,9 @@ def register(mcp: FastMCP) -> None:
         if freshness:
             params["freshness"] = freshness
         data = await _get_filtered("/api/assets/search-mcp", params)
+        if mode == "hybrid" and isinstance(data, dict):
+            # An ICS that predates the mode ignores it and answers with the word search.
+            data.setdefault("semantic", "off")
         return fit_search_page(
             data if detail == "full" else search_page(data, offset), offset, full=detail == "full"
         )
@@ -371,9 +389,26 @@ def _snippet(raw: dict[str, Any], kind: str | None) -> dict[str, Any]:
     return {k: v for k, v in out.items() if v is not None}
 
 
+def _passage(raw: dict[str, Any], kind: str | None) -> dict[str, Any]:
+    """Compact passage (`mode='hybrid'`): the excerpt and where to read it, under
+    the names `ics_asset_read` takes. `path` only where it names a file to read."""
+    place = raw.get("locator")
+    place = place if isinstance(place, dict) else {}
+    out = {
+        "text": _SPACE.sub(" ", str(raw.get("text") or "")).strip(),
+        "path": place.get("path") if kind not in (None, "md_single") else None,
+        "lines": place.get("lines"),
+        "anchor": place.get("anchor"),
+        "page": place.get("page"),
+        "format": place.get("format"),
+        "version": raw.get("version"),
+    }
+    return {k: v for k, v in out.items() if v is not None}
+
+
 def search_hit(raw: dict[str, Any]) -> dict[str, Any]:
-    """Compact search hit, the list item plus snippets: no id, no score (the
-    order is the ranking), no empty or default fields."""
+    """Compact search hit, the list item plus snippets and, in hybrid mode,
+    passages: no id, no score (the order is the ranking), no empty or default fields."""
     kind = raw.get("kind")
     item: dict[str, Any] = {
         "slug": raw.get("slug"),
@@ -388,14 +423,19 @@ def search_hit(raw: dict[str, Any]) -> dict[str, Any]:
         "archived": True if raw.get("archived") else None,
         "snippets": [_snippet(s, kind) for s in raw.get("snippets") or [] if isinstance(s, dict)]
         or None,
+        "passages": [_passage(p, kind) for p in raw.get("passages") or [] if isinstance(p, dict)]
+        or None,
     }
     return {k: v for k, v in item.items() if v is not None}
 
 
 def search_page(data: dict[str, Any], offset: int) -> dict[str, Any]:
-    """Compact search page: hits, the total and the next `offset` when more follow."""
+    """Compact search page: hits, the total, in hybrid mode `semantic`, and the next
+    `offset` when more follow."""
     items = [search_hit(h) for h in data.get("items") or [] if isinstance(h, dict)]
     out: dict[str, Any] = {"items": items, "total": data.get("total", len(items))}
+    if data.get("semantic"):
+        out["semantic"] = data["semantic"]
     if data.get("has_more"):
         out["next_offset"] = offset + len(items)
     return out
