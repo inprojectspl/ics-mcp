@@ -14,6 +14,7 @@ from ics_mcp.models.assets import OcrState
 from ics_mcp.models.vocab import (
     AssetKind,
     DocTypeArg,
+    ImageWarningCode,
     OfficeSourceFormat,
     SummaryArg,
     TagList,
@@ -218,6 +219,20 @@ class CreateHtmlIn(BaseModel):
     )
 
 
+class ImageWarning(BaseModel):
+    """Advisory finding about an image of a bundle that was just published. It never
+    fails the publication: an agent reading the bundle sees text and `alt`, never
+    pixels, and the search index holds text only."""
+
+    code: ImageWarningCode
+    page: str | None = Field(
+        None, description="Page that holds the image; empty for a file no page uses."
+    )
+    image: str = Field(description="The `src` as written, or the bundle path of an unused file.")
+    alt: str | None = Field(None, description="The alt text, for `image_alt_generic`.")
+    message: str
+
+
 class HtmlBundleOut(BaseModel):
     id: UUID
     slug: str
@@ -227,6 +242,17 @@ class HtmlBundleOut(BaseModel):
     file_count: int
     size_bytes: int
     security_status: str
+    image_warnings: list[ImageWarning] = Field(
+        default_factory=list,
+        description=(
+            "Images without a description (`image_without_alt`, `image_alt_generic`) and image "
+            "files no page uses (`image_unreferenced`), at most 50. Describe them and publish a "
+            'new version before sharing; `alt=""` marks a decorative image on purpose.'
+        ),
+    )
+    image_warnings_total: int = Field(
+        0, description="All findings, also those beyond the 50 listed."
+    )
 
 
 class HtmlPublicationOut(HtmlBundleOut):

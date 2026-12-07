@@ -40,7 +40,12 @@ type GraphDetail = Literal["compact", "full"]
 #: `ics_assets_list` items: `compact` keeps what picks a document, `full` is
 #: the whole ICS row.
 type ListDetail = Literal["compact", "full"]
+#: Advisory findings about the images of a published HTML bundle (`ics_mcp/_image_checks.py`).
+type ImageWarningCode = Literal["image_without_alt", "image_alt_generic", "image_unreferenced"]
 type SearchMatch = Literal["all", "any"]
+#: `ics_assets_search`: the word search (`keyword`, ICS answers as it always did) or
+#: the word search fused with a search by meaning (`hybrid`, ICS ADR-0036).
+type SearchMode = Literal["keyword", "hybrid"]
 #: Task links and context packs (ICS ADR-0018, ADR-0019).
 type TaskSystem = Literal["openproject", "project_standard"]
 type TaskRole = Literal["context", "deliverable", "reference"]

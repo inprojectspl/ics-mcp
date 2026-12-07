@@ -143,14 +143,19 @@ async def upload_files[R](
     *,
     default_mime: str = "text/markdown",
     message: str = "",
+    on_file: Callable[[Any, bytes], None] | None = None,
 ) -> R:
     """Read `files`, then call `send(multipart, paths)`, reporting progress
     over both steps: one tick per file read and a final one once ICS has
-    answered. Enforces the file-count and total-size caps before sending."""
+    answered. Enforces the file-count and total-size caps before sending.
+    `on_file(file, bytes)` sees each file as it is read, so a caller can check
+    the content without reading a local path twice."""
     async with progress_scope(ctx, total=len(files) + 1, message=message) as tick:
         mp: list[Any] = []
         paths: list[str] = []
         for f, raw in read_capped(files):
+            if on_file is not None:
+                on_file(f, raw)
             mp.append(("files", (f.path.split("/")[-1], raw, _file_mime(f, default_mime))))
             paths.append(f.path)
             await tick(1, f"+{f.path}")

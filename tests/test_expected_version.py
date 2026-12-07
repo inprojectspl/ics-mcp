@@ -101,7 +101,9 @@ async def test_expected_version_wire_and_legacy(
         200, json={"version": 6, "slug": "abc"}
     )
     result = await call_tool(mcp, f"ics_asset_{name}", args)
-    assert result == {"version": 6, "slug": "abc"}
+    # The advisory image findings of the HTML tools are not part of the wire contract tested here.
+    advisory = {"image_warnings", "image_warnings_total"}
+    assert {k: v for k, v in result.items() if k not in advisory} == {"version": 6, "slug": "abc"}
     assert route.call_count == 1
     request = route.calls[0].request
     fields = wire_fields(request, location)

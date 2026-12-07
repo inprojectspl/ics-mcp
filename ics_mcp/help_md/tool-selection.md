@@ -10,6 +10,7 @@ confused, with a clear answer on when to use which.
 | Find all assets tagged `draft` | `ics_assets_list(tag=["draft"])` |
 | Find documents mentioning "Q3" | `ics_assets_list(q="Q3")` |
 | Find notes whose content mentions "OKR" | `ics_assets_search(q="OKR")` |
+| Find a document by what it is about, described in your own words | `ics_assets_search(q="...", mode="hybrid")` |
 | List everything the user owns | `ics_assets_list(owned=true)` |
 | Show files shared with me | `ics_assets_list(shared_with_me=true)` |
 
@@ -17,6 +18,10 @@ confused, with a clear answer on when to use which.
 use the same full-text matching when `q` is supplied. Use `assets_search`
 for relevance order and snippets. All query words are required by default;
 `match="any"` explicitly broadens search. Use double quotes for a phrase.
+`mode="hybrid"` adds a search by meaning: use it when you do not know the
+words the document uses, keep the default for exact titles, identifiers,
+phrases and complete listings, and read `semantic` on the page
+(`ics_help('tools')`).
 
 ## Creating an asset
 
