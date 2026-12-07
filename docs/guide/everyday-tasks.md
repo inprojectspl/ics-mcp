@@ -14,8 +14,9 @@ Exact parameters of every tool are in the [tool reference](https://github.com/in
 > "Find the runbook for API latency and summarize it."
 
 1. `ics_assets_search` with the words from your request. Search covers titles, summaries, tags
-   and the text of Markdown, PDF and Word documents. All words must match by default, in any
-   order, ignoring case and accents. The results come best first, each with a short summary,
+   and the text of Markdown, PDF and Word documents and of the pages of HTML bundles. All words
+   must match by default, in any order, ignoring case and accents; small connecting words such as
+   "the" or "how" are skipped. The results come best first, each with a short summary,
    the document type, the estimated size in tokens and text snippets.
 2. Depending on the size, `ics_asset_read` for the whole document, or `ics_asset_outline` first
    and then `ics_asset_read` for the relevant sections (see the next section).
@@ -27,6 +28,12 @@ document replaces it and should read that one instead.
 > [!TIP]
 > To find an exact phrase, put it in double quotes in your request ("search for "rate limit
 > exceeded""). To cast a wider net, ask for documents that match any of the words.
+
+When your ICS administrator has switched on search by meaning, the assistant can also search
+with `mode="hybrid"`: you describe what a document is about ("how do we roll back a release")
+and it finds documents that say so in other words. Hits found that way carry the passage that
+matched and where to read it. If search by meaning is off or unavailable, the result says so
+(`semantic` is `off` or `error`) and holds the word results.
 
 ### Browse and filter your documents
 
@@ -143,7 +150,10 @@ instead of creating one version per file.
 > "Upload the dashboard in `~/build/q2-dashboard` to ICS and give me a link for the team."
 
 1. `ics_asset_create_html` with the entry page (usually `index.html`) and every file of the
-   bundle.
+   bundle. The result lists `image_warnings`: images without a description, with a description
+   that is only a file name or a word like "screenshot", and image files no page uses. Agents and
+   search see an image only through its description, so ask the assistant to fix them and upload
+   again. The warnings never stop the upload.
 2. `ics_asset_html_security_review` to check the scan result: `clean`, `warn` or `critical`, with
    details of what was found.
 3. `ics_share_create_link` for a link.
