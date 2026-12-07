@@ -342,8 +342,8 @@ reads from disk (stdio only), which keeps large files out of the model's context
 
 | Tool | Purpose |
 |---|---|
-| `ics_asset_create_html(title, entry_path, files, share_mode?, project_id?, tags?, doc_type?, summary?)` | Upload a bundle; each file has `path` and one of `content_text`, `content_base64` or `content_path`. ICS scans it for security issues. |
-| `ics_asset_html_replace_bundle(slug_or_id, entry_path, files, confirm?)` | Replace the whole bundle as a new version. Destructive. |
+| `ics_asset_create_html(title, entry_path, files, share_mode?, project_id?, tags?, doc_type?, summary?)` | Upload a bundle; each file has `path` and one of `content_text`, `content_base64` or `content_path`. ICS scans it for security issues. The result has `image_warnings`: images without a description, with a generic one, or that no page uses (advisory, never an error). |
+| `ics_asset_html_replace_bundle(slug_or_id, entry_path, files, confirm?)` | Replace the whole bundle as a new version. Destructive. The result has the same `image_warnings`. |
 | `ics_asset_html_security_review(slug_or_id)` | Security scan status and findings. |
 
 **Write: PDF and Word/ODF documents**

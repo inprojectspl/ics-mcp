@@ -192,9 +192,18 @@ project, or to the owner's global archive and trash. Owner or project owner.
 - `ics_asset_purge(asset_id)` (destructive): from the trash, for good.
 
 ## Write: html_bundle
-- `ics_asset_create_html`.
+- `ics_asset_create_html`. The result has `image_warnings` (and
+  `image_warnings_total`): advisory findings about the images of the bundle, never an
+  error. `image_without_alt`: an `<img>` without `alt` or a Markdown image without a
+  description. `image_alt_generic`: an `alt` that is the file name or a word like
+  "image" or "screenshot". `image_unreferenced`: an image file no page, note, style or
+  script mentions. `alt=""` (also `role="presentation"` and `aria-hidden="true"`) marks
+  a decorative image and is not reported. A reader of the bundle gets text and `alt`,
+  never pixels, so describe every image that carries content and write the text or
+  numbers it shows into the page; fix the findings in a new version before sharing.
 - `ics_asset_html_replace_bundle` (the only way to modify an existing
-  bundle; ICS deliberately does not support per-file edit/add).
+  bundle; ICS deliberately does not support per-file edit/add). The result has the
+  same `image_warnings` for the new file set.
 - `ics_asset_html_security_review` (read-only).
 
 ## Write: pdf_doc and office_doc

@@ -237,7 +237,7 @@ async def test_legacy_create_does_not_send_or_look_up_publication(
     result = await call_tool(
         make_mcp(write_html), "ics_asset_create_html", html_args(publication=False)
     )
-    assert result == HTML
+    assert result == {**HTML, "image_warnings": [], "image_warnings_total": 0}
     assert "publication" not in json.loads(post.calls[0].request.content)
     assert len(respx_mock.calls) == 1
 

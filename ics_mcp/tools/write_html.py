@@ -16,6 +16,7 @@ from ics_mcp._helpers import (
     resolve_id,
     resolve_slug,
 )
+from ics_mcp._image_checks import image_warnings
 from ics_mcp._publication import publication_project, publish, require_expected_version
 from ics_mcp._runtime import runtime
 from ics_mcp._uploads import html_file_for_json, read_capped, upload_files
@@ -23,6 +24,19 @@ from ics_mcp.progress import progress_scope
 from ics_mcp.tools._annotations import DESTRUCTIVE, MUTATING, RO_IDEMP
 from ics_mcp.tools._metadata import METADATA_HINTS, create_metadata_fields
 from ics_mcp.tools._public_create import confirm_public_create, output_or_preview
+
+_IMAGE_WARNINGS_HINT = (
+    "The result lists `image_warnings` (advisory, never an error): images without `alt`, with "
+    "a generic `alt` and image files no page uses. A reader sees only text and `alt`, so "
+    "describe each image that carries content and put its text or numbers into the page; "
+    '`alt=""` marks a decorative image. Fix them in a new version before sharing.'
+)
+
+
+def _with_image_warnings(result: dict[str, Any], seen: list[tuple[str, bytes]]) -> dict[str, Any]:
+    """`result` plus the advisory findings about the images of the files just sent."""
+    found, total = image_warnings(seen)
+    return {**result, "image_warnings": found, "image_warnings_total": total}
 
 
 def register(mcp: FastMCP) -> None:
@@ -42,6 +56,7 @@ def register(mcp: FastMCP) -> None:
             "(dry_run previews it). Optional `publication` is a caller-persisted identity. "
             "Confirmation includes the backend receipt and its version; an unknown outcome "
             "must be read with ics_publication_get using the same identity, without a new key."
+            "\n\n" + _IMAGE_WARNINGS_HINT
         ),
         annotations=MUTATING,
         output_schema=output_or_preview(M.HtmlPublicationOut),
@@ -56,10 +71,12 @@ def register(mcp: FastMCP) -> None:
         if preview is not None:
             return preview
         files = payload.files
+        seen: list[tuple[str, bytes]] = []
         async with progress_scope(ctx, total=len(files) + 1, message="Upload HTML") as tick:
             encoded = []
             for f, raw in read_capped(files):
                 encoded.append(html_file_for_json(f, raw))
+                seen.append((f.path, raw))
                 await tick(1, f"+{f.path}")
             body: dict[str, Any] = {
                 "title": payload.title,
@@ -78,6 +95,7 @@ def register(mcp: FastMCP) -> None:
                 str(payload.project_id) if payload.project_id is not None else None,
             )
             await tick(1, "uploaded")
+        result = _with_image_warnings(result, seen)
         return M.HtmlPublicationOut(**result) if payload.publication else M.HtmlBundleOut(**result)
 
     @mcp.tool(
@@ -94,6 +112,7 @@ def register(mcp: FastMCP) -> None:
             "Caller-persisted `publication` requires expected_version and confirms the stored "
             "receipt. After an unknown outcome use ics_publication_get with the same key "
             "and original project scope; gateway failures never trigger mutation retries."
+            "\n\n" + _IMAGE_WARNINGS_HINT
         ),
         annotations=DESTRUCTIVE,
     )
@@ -128,11 +147,17 @@ def register(mcp: FastMCP) -> None:
                 project_id,
             )
 
+        seen: list[tuple[str, bytes]] = []
         result = await upload_files(
-            ctx, files, send, default_mime="application/octet-stream", message="Replace bundle"
+            ctx,
+            files,
+            send,
+            default_mime="application/octet-stream",
+            message="Replace bundle",
+            on_file=lambda f, raw: seen.append((f.path, raw)),
         )
         invalidate_slug_cache(ctx, slug_or_id)
-        return result
+        return _with_image_warnings(result, seen)
 
     @mcp.tool(
         name="ics_asset_html_security_review",
