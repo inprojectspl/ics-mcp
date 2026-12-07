@@ -1,7 +1,7 @@
 """Every tool added since the last release is listed under [Unreleased], so a
 new tool cannot ship without a changelog entry.
 
-`RELEASED_TOOLS` is the catalog of the last release (0.1.0); the
+`RELEASED_TOOLS` is the catalog of the last release (0.2.0); the
 first changelog entries predate per-tool notes, so the released sections
 cannot serve as that list. On a release, add the shipped tools here.
 """
@@ -21,6 +21,7 @@ CHANGELOG = Path(__file__).resolve().parent.parent / "CHANGELOG.md"
 RELEASED_TOOLS = frozenset(
     {
         "ics_asset_add_file",
+        "ics_asset_archive",
         "ics_asset_create_collection",
         "ics_asset_create_document",
         "ics_asset_create_empty_file",
@@ -34,17 +35,18 @@ RELEASED_TOOLS = frozenset(
         "ics_asset_html_security_review",
         "ics_asset_list_files",
         "ics_asset_meta",
-        "ics_asset_ocr",
         "ics_asset_move_file",
         "ics_asset_new_version",
+        "ics_asset_ocr",
         "ics_asset_outline",
         "ics_asset_pin",
+        "ics_asset_purge",
         "ics_asset_read",
         "ics_asset_read_rendered",
         "ics_asset_relations",
-        "ics_asset_rescan_relations",
         "ics_asset_rename",
         "ics_asset_replace_document",
+        "ics_asset_rescan_relations",
         "ics_asset_restore_version",
         "ics_asset_set_meta",
         "ics_asset_set_tags",
@@ -56,9 +58,21 @@ RELEASED_TOOLS = frozenset(
         "ics_doc_types",
         "ics_graph_neighbourhood",
         "ics_help",
+        "ics_microapp_access",
+        "ics_microapp_access_set",
+        "ics_microapp_apply",
+        "ics_microapp_contract",
+        "ics_microapp_control",
+        "ics_microapp_from_page",
+        "ics_microapp_logs",
+        "ics_microapp_plan",
+        "ics_microapp_status",
+        "ics_project_create",
         "ics_project_links",
         "ics_project_links_set",
+        "ics_project_members",
         "ics_projects_list",
+        "ics_publication_get",
         "ics_relation_add",
         "ics_relation_remove",
         "ics_relation_update",
@@ -69,9 +83,16 @@ RELEASED_TOOLS = frozenset(
         "ics_share_resolve",
         "ics_share_revoke",
         "ics_shares_list",
+        "ics_sheets_apply",
+        "ics_sheets_inspect",
+        "ics_sheets_link",
+        "ics_sheets_preview",
+        "ics_sheets_status",
+        "ics_sheets_unlink",
         "ics_task_context",
         "ics_task_link",
         "ics_task_unlink",
+        "ics_trash_list",
         "ics_whoami",
     }
 )

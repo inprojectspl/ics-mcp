@@ -7,8 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
 ### Added
 
+- `ics_assets_search` takes `mode`: `keyword` (the default) or `hybrid`, which fuses the word search
+  with a search by meaning (needs ICS with ADR-0036). A hit found by meaning has `passages` (the
+  best excerpt with `path`, `lines`, `anchor`, `page`, `format` and `version`, as `ics_asset_read`
+  takes them) and the page has `semantic` (`ready`, `partial`, `off` or `error`; the last two mean
+  the word search). The default sends no `mode`, so an older ICS sees the request it always saw.
+- `ics_asset_create_html` and `ics_asset_html_replace_bundle` return `image_warnings` (at most 50,
+  `image_warnings_total` gives the count): `<img>` or Markdown images without a description, an
+  `alt` that is a file name or a word like "screenshot", and image files nothing refers to.
+  Decorative images (`alt=""`, `role="presentation"`, `aria-hidden="true"`) are left alone. The
+  check is advisory and sends no extra request.
 - `ics_microapp_from_page` (`page_path`, `title`, `document_markdown`, `connect`, `asset_id`): plans a finished page (one `.html` file or a folder with `index.html` and
   its files) as a micro-application without data: the page unchanged under `public/`, no collections, a
   document view from `document_markdown` and one `reader` role everyone who can open the app holds;
@@ -20,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `ics_assets_search` returns 10 hits per page by default instead of 20 (`limit` still takes 1-50):
+  a page of 20 was cut to the response limit in most queries.
 - Micro-application packages: up to 500 files, 64 MiB of page files and 5 MiB for the rest; help
   describes inline page scripts, trusted CDN scripts by exact URL, apps without collections, a document
   view from a file and `defaultRoles`.
