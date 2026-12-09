@@ -17,6 +17,7 @@ from ics_mcp.tools import (
     publications,
     read,
     relations,
+    search_index,
     session,
     share,
     tasks,
@@ -37,6 +38,7 @@ def register_all(mcp: FastMCP) -> None:
     ocr.register(mcp)
     write_md.register(mcp)
     lifecycle.register(mcp)
+    search_index.register(mcp)
     write_html.register(mcp)
     write_documents.register(mcp)
     write_versions.register(mcp)

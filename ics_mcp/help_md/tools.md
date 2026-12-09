@@ -210,6 +210,24 @@ project, or to the owner's global archive and trash. Owner or project owner.
   per-person shares.
 - `ics_asset_purge(asset_id)` (destructive): from the trash, for good.
 
+## Search by meaning: leaving a document out
+The search by meaning sends a document's text to the embedding provider, the
+service that turns text into vectors. The people who manage a document (an
+owner of it or of its project, an administrator) can keep it out.
+- `ics_asset_set_semantic_index(slug_or_id, enabled)`: `enabled=false` takes
+  the document out: ICS deletes its passages and vectors and sends no more of
+  its text to the provider. The document is still found by words, as a
+  `words` hit of a hybrid search, and it does not make `semantic` `partial`:
+  it is left out on purpose. `enabled=true` takes it back and ICS indexes it
+  again in the background; until that is done it is found by words only.
+  - Switching off deletes index data, so it follows the session mode and
+    `confirm` (`ics_help('confirm')`); the preview action is
+    `disable_semantic_index`. Switching on does not ask.
+  - The answer has `semantic_index` (`enabled` or `disabled`) and `noop`,
+    true when the state was already the one asked for.
+  - Anyone who does not manage the document gets `asset_not_found`, the same
+    answer as for a document that does not exist.
+
 ## Write: html_bundle
 - `ics_asset_create_html`. The result has `image_warnings` (and
   `image_warnings_total`): advisory findings about the images of the bundle, never an

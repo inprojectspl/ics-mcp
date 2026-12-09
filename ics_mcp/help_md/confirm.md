@@ -5,7 +5,9 @@ Every destructive tool (`delete`, `purge`, `revoke`, `restore`, `update_content`
 So does publishing to anyone with the URL: `ics_share_create_link(mode="public")`
 and every create tool called with `share_mode="public"` (`ics_asset_create_md`,
 `_create_collection`, `_create_html`, `_create_document`); the preview action
-is `create_public_link`.
+is `create_public_link`. Taking a document out of the search by meaning,
+`ics_asset_set_semantic_index(enabled=false)`, deletes its index data and asks
+too (preview action `disable_semantic_index`); taking it back does not.
 
 > ⚠️ **The session mode lasts until the end of the MCP session**:
 > `ics_session_set_mode("yolo")` means **every** later destructive call runs

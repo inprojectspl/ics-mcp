@@ -95,6 +95,7 @@ should see it in their UI permanently".
 | A file from an `html_bundle` (source for editing) | `ics_asset_list_files` → `ics_asset_read(path=...)` |
 | Rendered HTML | `ics_asset_read_rendered` (expensive; prefer `read`) |
 | Done with a document, keep it out of the way | `ics_asset_archive` (lists and search skip it, links still work) |
+| Keep a document's text away from the embedding provider of the search by meaning | `ics_asset_set_semantic_index(slug, enabled=false)` (still found by words; `enabled=true` takes it back) |
 | Find an archived document | `ics_assets_list(archive="archived")` or `ics_assets_search(q, archive="all")` |
 | Remove a document | `ics_asset_delete` (to the trash, restorable) |
 | What was deleted, and bring it back | `ics_trash_list` → `ics_asset_undelete(id)` |
