@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
+### Added
+
+- New tool `ics_asset_set_semantic_index` (`slug_or_id`, `enabled`, `confirm`) takes one document
+  out of the search by meaning, or back. `enabled=false`: ICS deletes the document's passages and vectors
+  and sends no more of its text to the embedding provider; the document is still found by words.
+  `enabled=true`: ICS indexes it again. For an owner of the document, an owner of its project or an
+  administrator; anyone else gets `asset_not_found`. Switching off deletes index data, so it follows
+  the session mode and `confirm`; switching on does not ask. Needs ICS 0.1.0 or later.
+- `ics_assets_search(mode="hybrid")` passes on two fields that tell a strong match from a weak one.
+  A hit has `found_by` (`words`, `meaning` or `both`): the search that returned it.
+  A passage has `distance`: the cosine distance of its text from the question, smaller is nearer.
+  Both are in compact and full detail. A page of `meaning` hits alone is a weak answer
+  until a passage confirms it. Needs ICS 0.2.0; an older ICS sends neither field.
+
+### Changed
+
+- `ics_assets_search` runs the hybrid search when `mode` is not given (before: the word search
+  alone), so a question in your own words finds the document without a parameter.
+  `mode="keyword"` works as before and stays the way to list every document that has a word. A call
+  with `match="any"` and no `mode` still runs the word search. An ICS without search by meaning
+  answers with the word search, marked `semantic: "off"`. A hybrid page costs more: about 2,700
+  tokens for ten hits against about 1,950 for the word search.
+- `match="any"` broadens the keyword search only: the word search of `mode="hybrid"` always
+  requires every word, so `match` has no effect there (ICS 0.2.0 answers `match="any"` sent with
+  it as `all`). The tool
+  description and the help say so.
+
 ## [0.2.0] - 2026-12-07
 
 ### Added
