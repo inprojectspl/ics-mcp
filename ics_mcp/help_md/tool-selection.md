@@ -9,20 +9,22 @@ confused, with a clear answer on when to use which.
 |---|---|
 | Find all assets tagged `draft` | `ics_assets_list(tag=["draft"])` |
 | Find documents mentioning "Q3" | `ics_assets_list(q="Q3")` |
-| Find notes whose content mentions "OKR" | `ics_assets_search(q="OKR")` |
-| Find a document by what it is about, described in your own words | `ics_assets_search(q="...", mode="hybrid")` |
+| Find a document by what it is about, described in your own words | `ics_assets_search(q="...")` |
+| List every note whose content mentions "OKR" | `ics_assets_search(q="OKR", mode="keyword")` |
 | List everything the user owns | `ics_assets_list(owned=true)` |
 | Show files shared with me | `ics_assets_list(shared_with_me=true)` |
 
-**Rule**: use `assets_list` for browsing and metadata filters. Both tools
-use the same full-text matching when `q` is supplied. Use `assets_search`
-for relevance order and snippets. All query words are required by default;
-`match="any"` explicitly broadens the keyword search. Use double quotes for a
-phrase. `mode="hybrid"` adds a search by meaning: use it when you do not know
-the words the document uses (its word search always requires every word, so
-`match` has no effect there), keep the default for exact titles, identifiers,
-phrases and complete listings, and read `semantic` on the page
-(`ics_help('tools')`).
+**Rule**: use `assets_list` for browsing and metadata filters. `assets_list(q=...)`
+and the word search of `assets_search` use the same full-text matching: all
+query words are required, double quotes make a phrase. Use `assets_search`
+for relevance order, snippets and finding a document by what it is about. It
+is hybrid by default (`mode="hybrid"`): the word search fused with a search by
+meaning, so you need not know the words the document uses (its word search
+always requires every word, so `match` has no effect there); read `semantic`
+on the page (`ics_help('tools')`). Use `mode="keyword"` for a complete listing
+of the documents that have a word and for a one-word query about a subject;
+`match="any"` explicitly broadens the keyword search and, sent without `mode`,
+selects it.
 
 ## Creating an asset
 

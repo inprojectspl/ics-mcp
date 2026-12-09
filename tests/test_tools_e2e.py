@@ -161,7 +161,9 @@ async def test_assets_search_full_detail_is_the_ics_hit(real_client, respx_mock,
     mcp = make_mcp(discovery)
     body = {"items": [SEARCH_HIT], "total": 1, "offset": 0, "limit": 20, "has_more": False}
     respx_mock.get(f"{ICS}/api/assets/search-mcp").mock(return_value=httpx.Response(200, json=body))
-    payload = await call_tool(mcp, "ics_assets_search", {"q": "sso", "detail": "full"})
+    payload = await call_tool(
+        mcp, "ics_assets_search", {"q": "sso", "detail": "full", "mode": "keyword"}
+    )
     assert payload == body
 
 

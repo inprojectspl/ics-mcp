@@ -31,7 +31,9 @@ Every asset:
   `ics_task_context(wp=..., project=...)` first, one call for the task's
   documents with summary, freshness and size. See `ics_help('task-context')`.
 - `ics_assets_list()`: your files, the 20 most recent.
-- `ics_assets_search(q="...")`: full-text search with snippets.
+- `ics_assets_search(q="...")`: search by words and by meaning (hybrid by
+  default), with snippets and passages; `mode="keyword"` lists every document
+  that has a word.
 - From one document to the related ones: `ics_graph_neighbourhood(slug_or_id=...)`
   (what it was derived from, depends on, replaces or is replaced by); links
   in the content are `references`, followed with `types=["references"]`.

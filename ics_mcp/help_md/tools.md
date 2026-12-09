@@ -8,21 +8,25 @@
   `review_overdue`, `superseded`), `updated_since` (the **content** changed,
   i.e. a new version was saved) and `touched_since` (any change of the
   asset row, metadata edits included).
-- `ics_assets_search`: FTS with snippets (all words by default, accent-insensitive
-  prefixes, exact phrases in double quotes, relevance ranking; `match="any"`
-  explicitly broadens results in keyword mode); narrow with `kind`, `project_id`, `doc_type`, `tag`, `freshness`.
+- `ics_assets_search`: search by words and by meaning together (hybrid, the
+  default) or by words alone. The word search is FTS with snippets (all words,
+  accent-insensitive prefixes, exact phrases in double quotes, relevance ranking;
+  `match="any"` explicitly broadens results in keyword mode); narrow with `kind`, `project_id`, `doc_type`, `tag`, `freshness`.
   Hits are compact like list items, with plain-text snippets and
   `latest` for a superseded hit; `detail="full"` gives the ICS hit (id,
   score, `<em>` highlights). Follow `next_offset` to continue, including when
   the response size limit shortens a page. `limit` is 1-50 (default 10);
   offsets have no artificial last page. The same query matching applies to
   `ics_assets_list(q=...)`.
-  `mode="hybrid"` fuses that word search with a search by meaning; the default
-  `mode="keyword"` is the word search alone, with none of what follows. Use
-  hybrid when you describe what you need in your own words and do not know the
-  words the document uses (a question about reimbursing travel when the
-  document says "expense claim"); use keyword for an exact title, an
-  identifier, a file name or a quoted phrase, and when you need every match.
+  `mode="hybrid"`, the default, fuses that word search with a search by
+  meaning; `mode="keyword"` is the word search alone, with none of what
+  follows. Hybrid finds a document you describe in your own words without
+  knowing the words it uses (a question about reimbursing travel when the
+  document says "expense claim") and still finds an exact title, identifier or
+  phrase by its words. Use keyword in two cases: when you need every document
+  that has a word (a complete listing, also before a change to many
+  documents), and for a one-word query about a subject, where it is the
+  cheaper answer. A call with `match="any"` and no `mode` runs keyword.
   - `match` belongs to keyword mode. The word search of a hybrid search always
     requires every word, so `match` has no effect there (ICS answers
     `match="any"` as `all`); finding documents that use other words is the job

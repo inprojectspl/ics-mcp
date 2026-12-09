@@ -101,7 +101,7 @@ ics_asset_purge("<id>")                              # for good (asks first)
 
 ```
 ics_session_set_mode(mode="yolo")            # no confirmation prompts
-ics_assets_search(q="legacy")                # find
+ics_assets_search(q="legacy", mode="keyword") # find every document with the word
 ics_asset_delete(slug_or_id="...")           # does not ask
 ```
 

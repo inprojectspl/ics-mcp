@@ -66,7 +66,7 @@ def _route(respx_mock, body):
 # --- the request -----------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("args", [{}, {"mode": "keyword"}])
+@pytest.mark.parametrize("args", [{"mode": "keyword"}, {"mode": "keyword", "match": "any"}])
 @respx.mock(assert_all_called=False)
 async def test_the_word_search_does_not_send_a_mode(real_client, respx_mock, make_mcp, args):
     """A server that predates the mode sees the request it has always seen."""
@@ -288,12 +288,12 @@ async def test_an_ics_without_the_mode_answers_with_the_word_search(
     mcp = make_mcp(discovery)
 
     hybrid = await call_tool(mcp, "ics_assets_search", {"q": "words", "mode": "hybrid"})
-    plain = await call_tool(mcp, "ics_assets_search", {"q": "words"})
+    plain = await call_tool(mcp, "ics_assets_search", {"q": "words", "mode": "keyword"})
 
     assert hybrid["semantic"] == "off"
     assert hybrid["items"][0]["slug"] == "old"
     assert "passages" not in hybrid["items"][0]
-    # Without the mode nothing of the new fields shows.
+    # In keyword mode nothing of the new fields shows.
     assert "semantic" not in plain
     assert plain["items"] == hybrid["items"]
 
