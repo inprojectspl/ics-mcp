@@ -48,6 +48,9 @@ sharing team documents.
   administrator's token still carries that administrator's access.
 - **75 tools with full MCP annotations** for discovery, reading, Markdown and HTML writes, PDF and
   Word documents, versions, sharing, the relation graph and task context.
+- **Search by words and by meaning.** `ics_assets_search` is hybrid by default on an ICS with
+  search by meaning: ask in your own words, see which search found each hit and the passage that
+  matched, or ask for the word search alone when you need every document with a word.
 - **Safe destructive operations.** Deletes and overwrites go through a confirmation gate:
   interactive elicitation, scripted `yolo` (only when the operator allows it) or `dry_run`.
 - **Two transports.** `stdio` for a local assistant with sign-in through your browser, and
