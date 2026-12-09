@@ -39,6 +39,17 @@
     Read the place with `ics_asset_read(slug, path=..., lines=..., format=...,
     version=...)` instead of the whole document. A hit only the words found
     keeps its snippet; a hit only meaning found has no snippet.
+  - `found_by` says which search returned a hit: `words`, `meaning` or `both`.
+    `both` is the strongest sign. A `meaning` hit did not match all your words:
+    it is only the nearest document by meaning, and the search returns the
+    nearest ones even when nothing in ICS is about your subject, so a page of
+    `meaning` hits alone is a weak answer until a passage confirms it. When
+    `semantic` is `off` or `error`, every hit is `words`.
+  - A passage has `distance`, the cosine distance of its text from the question
+    (0 for the same meaning, smaller is nearer). Compare it between the hits of
+    one answer: there is no fixed threshold, and values are not comparable
+    after ICS changes its embedding model. An ICS older than `found_by` and
+    `distance` sends neither.
   - `semantic` says whether the search by meaning ran: `ready` (it covered
     every document in scope), `partial` (some documents are not indexed yet or
     any more and are found by words only), `off` (it did not run: not enabled

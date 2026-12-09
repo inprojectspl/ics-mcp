@@ -164,7 +164,13 @@ def register(mcp: FastMCP) -> None:
             "`ics_asset_read` takes them). `semantic` says whether the search by "
             "meaning ran: `ready` (it covered every document in scope), `partial` "
             "(some are not indexed yet and are found by words only), `off` or "
-            "`error` (it did not run: the result is the word search).\n\n"
+            "`error` (it did not run: the result is the word search). Each hybrid "
+            "hit has `found_by`: `words`, `meaning` or `both`, the search that "
+            "returned it. A `meaning` hit did not match all your words: it is only "
+            "the nearest document by meaning, returned even when nothing in ICS is "
+            "about your subject, so check its passage before relying on it. A passage "
+            "has `distance` (cosine distance from the question, smaller is nearer): "
+            "compare it between the hits of one answer, there is no fixed threshold.\n\n"
             "For browsing by metadata without snippets use `ics_assets_list`."
         ),
         annotations=RO_IDEMP,
@@ -394,8 +400,9 @@ def _snippet(raw: dict[str, Any], kind: str | None) -> dict[str, Any]:
 
 
 def _passage(raw: dict[str, Any], kind: str | None) -> dict[str, Any]:
-    """Compact passage (`mode='hybrid'`): the excerpt and where to read it, under
-    the names `ics_asset_read` takes. `path` only where it names a file to read."""
+    """Compact passage (`mode='hybrid'`): the excerpt, where to read it under the
+    names `ics_asset_read` takes, and how far it is from the question. `path` only
+    where it names a file to read."""
     place = raw.get("locator")
     place = place if isinstance(place, dict) else {}
     out = {
@@ -406,13 +413,15 @@ def _passage(raw: dict[str, Any], kind: str | None) -> dict[str, Any]:
         "page": place.get("page"),
         "format": place.get("format"),
         "version": raw.get("version"),
+        "distance": raw.get("distance"),
     }
     return {k: v for k, v in out.items() if v is not None}
 
 
 def search_hit(raw: dict[str, Any]) -> dict[str, Any]:
     """Compact search hit, the list item plus snippets and, in hybrid mode,
-    passages: no id, no score (the order is the ranking), no empty or default fields."""
+    passages and the search that found it: no id, no score (the order is the
+    ranking), no empty or default fields."""
     kind = raw.get("kind")
     item: dict[str, Any] = {
         "slug": raw.get("slug"),
@@ -425,6 +434,7 @@ def search_hit(raw: dict[str, Any]) -> dict[str, Any]:
         "superseded_by": M.successor_slug(raw.get("superseded_by")),
         "latest": raw.get("latest"),
         "archived": True if raw.get("archived") else None,
+        "found_by": raw.get("found_by"),
         "snippets": [_snippet(s, kind) for s in raw.get("snippets") or [] if isinstance(s, dict)]
         or None,
         "passages": [_passage(p, kind) for p in raw.get("passages") or [] if isinstance(p, dict)]
