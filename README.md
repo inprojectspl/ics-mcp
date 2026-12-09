@@ -20,7 +20,7 @@ sharing team documents.
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776ab?style=flat-square&logo=python&logoColor=white)](./pyproject.toml)
 [![MCP 2025-11-25](https://img.shields.io/badge/MCP-2025--11--25-ff5500?style=flat-square)](https://modelcontextprotocol.io/specification/2025-11-25)
 [![FastMCP 3](https://img.shields.io/badge/FastMCP-3.x-111827?style=flat-square)](https://gofastmcp.com)
-[![73 tools](https://img.shields.io/badge/tools-73-059669?style=flat-square)](#tools)
+[![75 tools](https://img.shields.io/badge/tools-75-059669?style=flat-square)](#tools)
 
 [User guide](https://inprojectspl.github.io/ics-mcp/) ·
 [Quick start](#quick-start) ·
@@ -46,8 +46,11 @@ sharing team documents.
 - **Acts as you, never more.** Every tool call is a request to the ICS user-level API with the
   signed-in user's OAuth token. No shared service account and no administration tools; an
   administrator's token still carries that administrator's access.
-- **73 tools with full MCP annotations** for discovery, reading, Markdown and HTML writes, PDF and
+- **75 tools with full MCP annotations** for discovery, reading, Markdown and HTML writes, PDF and
   Word documents, versions, sharing, the relation graph and task context.
+- **Search by words and by meaning.** `ics_assets_search` is hybrid by default on an ICS with
+  search by meaning: ask in your own words, see which search found each hit and the passage that
+  matched, or ask for the word search alone when you need every document with a word.
 - **Safe destructive operations.** Deletes and overwrites go through a confirmation gate:
   interactive elicitation, scripted `yolo` (only when the operator allows it) or `dry_run`.
 - **Two transports.** `stdio` for a local assistant with sign-in through your browser, and
@@ -227,7 +230,7 @@ uv run python scripts/check_remote.py \
 
 ## Tools
 
-74 tools. Every one declares all four MCP annotations (`readOnlyHint`, `destructiveHint`,
+75 tools. Every one declares all four MCP annotations (`readOnlyHint`, `destructiveHint`,
 `idempotentHint`, `openWorldHint`) and returns structured content. Documents are addressed by
 `slug_or_id` (a slug or a UUID), except `ics_asset_undelete` and `ics_asset_purge`, which work on
 the trash and need the UUID from `ics_trash_list`.
@@ -272,7 +275,8 @@ reads from disk (stdio only), which keeps large files out of the model's context
 | Tool | Purpose |
 |---|---|
 | `ics_assets_list(kind?, project_id?, pinned?, shared_with_me?, owned?, tag?, doc_type?, freshness?, updated_since?, touched_since?, q?, limit?, cursor?)` | Paginated list with filters, 20 per page by default and cut to the response limit. Compact items carry the summary preview, document type, freshness, maintainer, successor and estimated tokens. `updated_since` means a content change, `touched_since` any change. The cheapest first step. |
-| `ics_assets_search(q, kind?, project_id?, doc_type?, tag?, freshness?, limit?, offset?, detail?, match?, mode?)` | Full-text search in Markdown, PDF text, converted Word/ODF documents and the pages of HTML bundles. All words by default, accent-insensitive prefixes and quoted phrases; `match="any"` broadens. Continue with `next_offset`. `detail="full"` returns ids, scores and highlights. `mode="hybrid"` adds a search by meaning (needs ICS with ADR-0036): hits found by meaning carry `passages` with the place to read, the page carries `semantic` (`ready`, `partial`, `off` or `error`), and the result is the best of both searches, not every match. |
+| `ics_assets_search(q, kind?, project_id?, doc_type?, tag?, freshness?, limit?, offset?, detail?, match?, mode?)` | Search in Markdown content, PDF text and converted Word/ODF documents, hybrid by default (words and meaning together); `mode="keyword"` is the word search alone, for a complete listing of the documents that have a word. Word search: all words, accent-insensitive prefixes and quoted phrases; `match="any"` for broad matching in keyword mode (sent without `mode`, it selects keyword). Continue with `next_offset`, including size-limited pages. Compact hits like `ics_assets_list` with plain-text snippets (`line`, or `page` for PDF); `detail="full"` returns the ICS hit with id, score and highlights. `mode="hybrid"`, the default, adds a search by meaning (needs ICS with ADR-0036, an older ICS answers with the word search; its word search always requires every word, so `match` has no effect): hits found by meaning carry `passages` (the best excerpt with `path`, `lines`, `anchor`, `page`, `format` and `version`, as `ics_asset_read` takes them), every hit carries `found_by` (`words`, `meaning` or `both`: the search that returned it) and a passage its `distance` from the question, the page carries `semantic` (`ready`, `partial`, `off` or `error`), and the result is the best of both searches, not every match. |
+| `ics_asset_set_semantic_index(slug_or_id, enabled, confirm?)` | Take one document out of the search by meaning (`enabled=false`: ICS deletes its passages and vectors and sends no more of its text to the embedding provider; it is still found by words) or back (`enabled=true`: indexed again). Owner of the document or of its project, or an administrator. Switching off is destructive and asks; switching on does not. |
 | `ics_asset_meta(slug_or_id)` | Metadata only, with the full summary. |
 | `ics_asset_list_files(slug_or_id, version?)` | Files of a collection or bundle, optionally of an older version; a micro-application's package (publishers only). |
 | `ics_asset_outline(slug_or_id, wait?, edges?, max_level?, offset?)` | Structure (headings with `line`, `end_line` and `anchor`, files, wikilink graph) without content; outgoing relations with `edges=true`. |

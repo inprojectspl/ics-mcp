@@ -8,21 +8,29 @@
   `review_overdue`, `superseded`), `updated_since` (the **content** changed,
   i.e. a new version was saved) and `touched_since` (any change of the
   asset row, metadata edits included).
-- `ics_assets_search`: FTS with snippets (all words by default, accent-insensitive
-  prefixes, exact phrases in double quotes, relevance ranking; `match="any"`
-  explicitly broadens results); narrow with `kind`, `project_id`, `doc_type`, `tag`, `freshness`.
+- `ics_assets_search`: search by words and by meaning together (hybrid, the
+  default) or by words alone. The word search is FTS with snippets (all words,
+  accent-insensitive prefixes, exact phrases in double quotes, relevance ranking;
+  `match="any"` explicitly broadens results in keyword mode); narrow with `kind`, `project_id`, `doc_type`, `tag`, `freshness`.
   Hits are compact like list items, with plain-text snippets and
   `latest` for a superseded hit; `detail="full"` gives the ICS hit (id,
   score, `<em>` highlights). Follow `next_offset` to continue, including when
   the response size limit shortens a page. `limit` is 1-50 (default 10);
   offsets have no artificial last page. The same query matching applies to
   `ics_assets_list(q=...)`.
-  `mode="hybrid"` fuses that word search with a search by meaning; the default
-  `mode="keyword"` is the word search alone, with none of what follows. Use
-  hybrid when you describe what you need in your own words and do not know the
-  words the document uses (a question about reimbursing travel when the
-  document says "expense claim"); use keyword for an exact title, an
-  identifier, a file name or a quoted phrase, and when you need every match.
+  `mode="hybrid"`, the default, fuses that word search with a search by
+  meaning; `mode="keyword"` is the word search alone, with none of what
+  follows. Hybrid finds a document you describe in your own words without
+  knowing the words it uses (a question about reimbursing travel when the
+  document says "expense claim") and still finds an exact title, identifier or
+  phrase by its words. Use keyword in two cases: when you need every document
+  that has a word (a complete listing, also before a change to many
+  documents), and for a one-word query about a subject, where it is the
+  cheaper answer. A call with `match="any"` and no `mode` runs keyword.
+  - `match` belongs to keyword mode. The word search of a hybrid search always
+    requires every word, so `match` has no effect there (ICS answers
+    `match="any"` as `all`); finding documents that use other words is the job
+    of the search by meaning.
   - The page is the best documents of both searches, not every match: `total`
     counts the fused documents, and past the first hundred of each search a
     page shows what the search by meaning found, not the remaining word
@@ -35,6 +43,17 @@
     Read the place with `ics_asset_read(slug, path=..., lines=..., format=...,
     version=...)` instead of the whole document. A hit only the words found
     keeps its snippet; a hit only meaning found has no snippet.
+  - `found_by` says which search returned a hit: `words`, `meaning` or `both`.
+    `both` is the strongest sign. A `meaning` hit did not match all your words:
+    it is only the nearest document by meaning, and the search returns the
+    nearest ones even when nothing in ICS is about your subject, so a page of
+    `meaning` hits alone is a weak answer until a passage confirms it. When
+    `semantic` is `off` or `error`, every hit is `words`.
+  - A passage has `distance`, the cosine distance of its text from the question
+    (0 for the same meaning, smaller is nearer). Compare it between the hits of
+    one answer: there is no fixed threshold, and values are not comparable
+    after ICS changes its embedding model. An ICS older than `found_by` and
+    `distance` sends neither.
   - `semantic` says whether the search by meaning ran: `ready` (it covered
     every document in scope), `partial` (some documents are not indexed yet or
     any more and are found by words only), `off` (it did not run: not enabled
@@ -190,6 +209,24 @@ project, or to the owner's global archive and trash. Owner or project owner.
 - `ics_asset_undelete(asset_id)`: back from the trash, without its links and
   per-person shares.
 - `ics_asset_purge(asset_id)` (destructive): from the trash, for good.
+
+## Search by meaning: leaving a document out
+The search by meaning sends a document's text to the embedding provider, the
+service that turns text into vectors. The people who manage a document (an
+owner of it or of its project, an administrator) can keep it out.
+- `ics_asset_set_semantic_index(slug_or_id, enabled)`: `enabled=false` takes
+  the document out: ICS deletes its passages and vectors and sends no more of
+  its text to the provider. The document is still found by words, as a
+  `words` hit of a hybrid search, and it does not make `semantic` `partial`:
+  it is left out on purpose. `enabled=true` takes it back and ICS indexes it
+  again in the background; until that is done it is found by words only.
+  - Switching off deletes index data, so it follows the session mode and
+    `confirm` (`ics_help('confirm')`); the preview action is
+    `disable_semantic_index`. Switching on does not ask.
+  - The answer has `semantic_index` (`enabled` or `disabled`) and `noop`,
+    true when the state was already the one asked for.
+  - Anyone who does not manage the document gets `asset_not_found`, the same
+    answer as for a document that does not exist.
 
 ## Write: html_bundle
 - `ics_asset_create_html`. The result has `image_warnings` (and

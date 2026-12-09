@@ -1,7 +1,7 @@
 """Every tool added since the last release is listed under [Unreleased], so a
 new tool cannot ship without a changelog entry.
 
-`RELEASED_TOOLS` is the catalog of the last release (0.2.0); the
+`RELEASED_TOOLS` is the catalog of the last release (0.3.0); the
 first changelog entries predate per-tool notes, so the released sections
 cannot serve as that list. On a release, add the shipped tools here.
 """
@@ -49,6 +49,7 @@ RELEASED_TOOLS = frozenset(
         "ics_asset_rescan_relations",
         "ics_asset_restore_version",
         "ics_asset_set_meta",
+        "ics_asset_set_semantic_index",
         "ics_asset_set_tags",
         "ics_asset_undelete",
         "ics_asset_update_content",

@@ -66,7 +66,7 @@ def _route(respx_mock, body):
 # --- the request -----------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("args", [{}, {"mode": "keyword"}])
+@pytest.mark.parametrize("args", [{"mode": "keyword"}, {"mode": "keyword", "match": "any"}])
 @respx.mock(assert_all_called=False)
 async def test_the_word_search_does_not_send_a_mode(real_client, respx_mock, make_mcp, args):
     """A server that predates the mode sees the request it has always seen."""
@@ -288,12 +288,12 @@ async def test_an_ics_without_the_mode_answers_with_the_word_search(
     mcp = make_mcp(discovery)
 
     hybrid = await call_tool(mcp, "ics_assets_search", {"q": "words", "mode": "hybrid"})
-    plain = await call_tool(mcp, "ics_assets_search", {"q": "words"})
+    plain = await call_tool(mcp, "ics_assets_search", {"q": "words", "mode": "keyword"})
 
     assert hybrid["semantic"] == "off"
     assert hybrid["items"][0]["slug"] == "old"
     assert "passages" not in hybrid["items"][0]
-    # Without the mode nothing of the new fields shows.
+    # In keyword mode nothing of the new fields shows.
     assert "semantic" not in plain
     assert plain["items"] == hybrid["items"]
 
@@ -323,3 +323,32 @@ def test_the_changelog_names_the_mode():
     )
 
     assert "`ics_assets_search` takes `mode`" in changelog
+
+
+# ICS answers `match` in a hybrid search as `all` (ADR-0036): its word search needs every word.
+MATCH_RULE = "always requires every word, so `match` has no effect"
+
+
+def _flat(text: str) -> str:
+    """The text with its line breaks and runs of spaces as single spaces."""
+    return " ".join(text.split())
+
+
+async def test_the_tool_and_the_help_say_that_match_belongs_to_the_word_search(settings):
+    mcp = build_mcp(settings)
+    tool = {t.name: t for t in await list_tools(mcp)}["ics_assets_search"].to_mcp_tool()
+    description = _flat(tool.description or "")
+
+    assert "for broader discovery (`keyword` mode only" in description
+    assert MATCH_RULE in description
+    for topic in ("tools", "tool-selection"):
+        help_text = (await call_tool(mcp, "ics_help", {"topic": topic}))["content_markdown"]
+        assert MATCH_RULE in _flat(help_text), topic
+
+
+def test_the_changelog_says_that_match_belongs_to_the_word_search():
+    changelog = (Path(__file__).resolve().parent.parent / "CHANGELOG.md").read_text(
+        encoding="utf-8"
+    )
+
+    assert MATCH_RULE in _flat(changelog)

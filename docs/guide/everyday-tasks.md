@@ -27,13 +27,29 @@ document replaces it and should read that one instead.
 
 > [!TIP]
 > To find an exact phrase, put it in double quotes in your request ("search for "rate limit
-> exceeded""). To cast a wider net, ask for documents that match any of the words.
+> exceeded""). To cast a wider net, ask for documents that match any of the words: that runs the
+> word search alone.
 
-When your ICS administrator has switched on search by meaning, the assistant can also search
-with `mode="hybrid"`: you describe what a document is about ("how do we roll back a release")
-and it finds documents that say so in other words. Hits found that way carry the passage that
-matched and where to read it. If search by meaning is off or unavailable, the result says so
-(`semantic` is `off` or `error`) and holds the word results.
+The search is hybrid by default: when your ICS administrator has switched on search by meaning,
+you can describe what a document is about ("how do we roll back a release") and the assistant
+finds documents that say so in other words. Each hit says which search found it (`found_by`:
+`words`, `meaning` or `both`). Search by meaning always returns the nearest documents, even when
+nothing in ICS is about the question, so a hit found by meaning alone is checked against its
+passage (the excerpt that matched, with its `distance` from the question, smaller is nearer)
+before the assistant relies on it. If search by meaning is off or unavailable, the result says so
+(`semantic` is `off` or `error`) and holds the word results. When you need every document that
+contains a word, for example before changing many of them, ask for a word search
+(`mode="keyword"`).
+
+### Keep a document out of search by meaning
+
+> "Keep the salary review notes out of the search by meaning."
+
+Search by meaning sends the text of documents to the embedding provider your ICS administrator
+configured. `ics_asset_set_semantic_index` with `enabled=false` takes one document out: ICS
+deletes its passages and vectors and sends nothing more of it, and the document is still found by
+words. `enabled=true` puts it back. Only the owner of the document, an owner of its project or an
+administrator can do this; switching off asks for confirmation first.
 
 ### Browse and filter your documents
 

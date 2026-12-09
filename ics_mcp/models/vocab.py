@@ -44,7 +44,8 @@ type ListDetail = Literal["compact", "full"]
 type ImageWarningCode = Literal["image_without_alt", "image_alt_generic", "image_unreferenced"]
 type SearchMatch = Literal["all", "any"]
 #: `ics_assets_search`: the word search (`keyword`, ICS answers as it always did) or
-#: the word search fused with a search by meaning (`hybrid`, ICS ADR-0036).
+#: the word search fused with a search by meaning (`hybrid`, ICS ADR-0036). The tool
+#: runs `hybrid` when no mode is given, and `keyword` when `match="any"` comes without one.
 type SearchMode = Literal["keyword", "hybrid"]
 #: Task links and context packs (ICS ADR-0018, ADR-0019).
 type TaskSystem = Literal["openproject", "project_standard"]
