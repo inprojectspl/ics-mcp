@@ -17,9 +17,10 @@ confused, with a clear answer on when to use which.
 **Rule**: use `assets_list` for browsing and metadata filters. Both tools
 use the same full-text matching when `q` is supplied. Use `assets_search`
 for relevance order and snippets. All query words are required by default;
-`match="any"` explicitly broadens search. Use double quotes for a phrase.
-`mode="hybrid"` adds a search by meaning: use it when you do not know the
-words the document uses, keep the default for exact titles, identifiers,
+`match="any"` explicitly broadens the keyword search. Use double quotes for a
+phrase. `mode="hybrid"` adds a search by meaning: use it when you do not know
+the words the document uses (its word search always requires every word, so
+`match` has no effect there), keep the default for exact titles, identifiers,
 phrases and complete listings, and read `semantic` on the page
 (`ics_help('tools')`).
 

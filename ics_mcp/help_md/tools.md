@@ -10,7 +10,7 @@
   asset row, metadata edits included).
 - `ics_assets_search`: FTS with snippets (all words by default, accent-insensitive
   prefixes, exact phrases in double quotes, relevance ranking; `match="any"`
-  explicitly broadens results); narrow with `kind`, `project_id`, `doc_type`, `tag`, `freshness`.
+  explicitly broadens results in keyword mode); narrow with `kind`, `project_id`, `doc_type`, `tag`, `freshness`.
   Hits are compact like list items, with plain-text snippets and
   `latest` for a superseded hit; `detail="full"` gives the ICS hit (id,
   score, `<em>` highlights). Follow `next_offset` to continue, including when
@@ -23,6 +23,10 @@
   words the document uses (a question about reimbursing travel when the
   document says "expense claim"); use keyword for an exact title, an
   identifier, a file name or a quoted phrase, and when you need every match.
+  - `match` belongs to keyword mode. The word search of a hybrid search always
+    requires every word, so `match` has no effect there (ICS answers
+    `match="any"` as `all`); finding documents that use other words is the job
+    of the search by meaning.
   - The page is the best documents of both searches, not every match: `total`
     counts the fused documents, and past the first hundred of each search a
     page shows what the search by meaning found, not the remaining word
